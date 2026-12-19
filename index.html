@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی کده | بازی کن و یاد بگیر</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Vazirmatn, Tahoma, sans-serif;
+    background: #f5faf6;
+    color: #183c32;
+}
+
+header {
+    height: 70px;
+    background: white;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 15px;
+    box-shadow: 0 2px 10px #0000000c;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.menu-button {
+    border: none;
+    background: none;
+    font-size: 27px;
+    cursor: pointer;
+    color: #164b3c;
+    padding: 0;
+    line-height: 1;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.channel {
+    margin-right: auto;
+    background: #164b3c;
+    color: white;
+    padding: 9px 13px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.sidebar {
+    position: fixed;
+    right: -270px;
+    top: 70px;
+    width: 250px;
+    height: calc(100vh - 70px);
+    background: white;
+    box-shadow: -5px 0 20px #00000015;
+    padding: 20px;
+    transition: .3s;
+    z-index: 20;
+}
+
+.sidebar.open {
+    right: 0;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    text-align: right;
+    padding: 14px;
+    margin-bottom: 7px;
+    border: none;
+    border-radius: 10px;
+    background: #f0f7f2;
+    color: #164b3c;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.sidebar button:hover {
+    background: #d8eee0;
+}
+
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 70px 0 0;
+    background: #0006;
+    z-index: 15;
+}
+
+.overlay.show {
+    display: block;
+}
+
+.page {
+    display: none;
+    max-width: 950px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.page.active {
+    display: block;
+}
+
+.hero {
+    background: linear-gradient(130deg,#123e32,#23836a);
+    color: white;
+    padding: 65px 30px;
+    border-radius: 25px;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin: 0;
+}
+
+.hero p {
+    font-size: 20px;
+}
+
+.hero button {
+    background: #d5f3df;
+    color: #164b3c;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 8px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px #00000008;
+}
+
+.card button {
+    background: #164b3c;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+h2 {
+    color: #164b3c;
+}
+
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 15px 10px;
+    border-bottom: 1px solid #e5eee8;
+    text-align: right;
+}
+
+th {
+    background: #164b3c;
+    color: white;
+}
+
+td a {
+    color: #16815c;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.form-box {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    max-width: 650px;
+    margin: auto;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5e5d9;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+.submit {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: #164b3c;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.result {
+    display: none;
+    margin-top: 25px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #82938a;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    .hero {
+        padding: 45px 15px;
+    }
+
+    .hero h1 {
+        font-size: 37px;
+    }
+
+    th, td {
+        padding: 11px 7px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button class="menu-button" onclick="toggleMenu()">☰</button>
+    <div class="logo">🎮 بازی کده</div>
+    <a class="channel" href="https://shad.ir/bazikadeh" target="_blank">
+        کانال شاد ↗
+    </a>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<nav class="sidebar" id="sidebar">
+    <h3>منوی سایت</h3>
+    <button onclick="showPage('home')">🏠 صفحه اصلی</button>
+    <button onclick="showPage('about')">📖 معرفی کانال</button>
+    <button onclick="showPage('games')">🎮 جدول بازی‌ها</button>
+    <button onclick="showPage('order')">📝 سفارش بازی</button>
+    <button onclick="window.open('https://shad.ir/bazikadeh','_blank')">📢 کانال در شاد</button>
+</nav>
+
+<!-- صفحه اصلی -->
+<section class="page active" id="home">
+
+    <div class="hero">
+        <h1>بازی کده 🎮</h1>
+        <p>بازی کن و یاد بگیر!</p>
+        <p>دنیایی از بازی‌های تعاملی و آموزشی</p>
+
+        <button onclick="showPage('games')">
+            مشاهده بازی‌ها
+        </button>
+
+        <button onclick="window.open('https://shad.ir/bazikadeh','_blank')">
+            ورود به کانال شاد
+        </button>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>📖 معرفی کانال</h3>
+            <p>با بازی کده بیشتر آشنا شو.</p>
+            <button onclick="showPage('about')">ورود</button>
+        </div>
+
+        <div class="card">
+            <h3>🎮 بازی‌ها</h3>
+            <p>بازی مورد علاقه‌ات را پیدا کن.</p>
+            <button onclick="showPage('games')">ورود</button>
+        </div>
+
+        <div class="card">
+            <h3>📝 سفارش بازی</h3>
+            <p>بازی آموزشی دلخواهت را سفارش بده.</p>
+            <button onclick="showPage('order')">ورود</button>
+        </div>
+    </div>
+
+</section>
+
+<!-- معرفی کانال -->
+<section class="page" id="about">
+
+    <h2>📖 معرفی بازی کده</h2>
+
+    <div class="card">
+        <h3>به بازی کده خوش آمدید!</h3>
+
+        <p>
+            بازی کده فضایی برای معرفی و انتشار
+            بازی‌های تعاملی و آموزشی است.
+        </p>
+
+        <p>
+            هدف ما این است که یادگیری را با سرگرمی
+            ترکیب کنیم تا مطالب درسی را بهتر یاد بگیریم.
+        </p>
+
+        <p><strong>بازی کده | بازی کن و یاد بگیر</strong></p>
+
+        <button class="submit"
+        onclick="window.open('https://shad.ir/bazikadeh','_blank')">
+            ورود به کانال شاد
+        </button>
+    </div>
+
+</section>
+
+<!-- جدول بازی ها -->
+<section class="page" id="games">
+
+    <h2>🎮 بازی‌های آموزشی</h2>
+
+    <p>برای ورود به بازی روی نام آن کلیک کن.</p>
+
+    <div style="overflow-x:auto">
+
+    <table>
+        <thead>
+            <tr>
+                <th>ردیف</th>
+                <th>نام بازی</th>
+                <th>لینک</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr>
+                <td>۱</td>
+                <td>
+                    <a href="https://shad.ir/bazikadeh/GCGJHBHJICJJEED" target="_blank">
+                        بازی تعاملی هویت سبز
+                    </a>
+                </td>
+                <td>↗</td>
+            </tr>
+
+            <tr>
+                <td>۲</td>
+                <td>
+                    <a href="https://shad.ir/bazikadeh/GDDGEFADJDGIEED" target="_blank">
+                        بازی اسید و باز
+                    </a>
+                </td>
+                <td>↗</td>
+            </tr>
+
+            <tr>
+                <td>۳</td>
+                <td>
+                    <a href="https://shad.ir/bazikadeh/GDDGEGAEBFAJEED" target="_blank">
+                        سفر به اعماق زمین
+                    </a>
+                </td>
+                <td>↗</td>
+            </tr>
+
+            <tr>
+                <td>۴</td>
+                <td>
+                    <a href="https://shad.ir/bazikadeh/GDDGEGAECABIEED" target="_blank">
+                        بازی سرور آزادگان
+                    </a>
+                </td>
+                <td>↗</td>
+            </tr>
+
+            <tr>
+                <td>۵</td>
+                <td>
+                    <a href="https://shad.ir/bazikadeh/GDHHDDJJBEEEEED" target="_blank">
+                        زمین و آتشفشان
+                    </a>
+                </td>
+                <td>↗</td>
+            </tr>
+
+            <tr>
+                <td>۶</td>
+                <td>
+                    <a href="https://shad.ir/bazikadeh/GDIGCAEDIDCBEED" target="_blank">
+                        انواع نیرو
+                    </a>
+                </td>
+                <td>↗</td>
+            </tr>
+
+        </tbody>
+    </table>
+
+    </div>
+</section>
+
+<!-- سفارش بازی -->
+<section class="page" id="order">
+
+    <h2>📝 سفارش ساخت بازی</h2>
+
+    <div class="form-box">
+
+        <form id="orderForm">
+
+            <label>۱. نام بازی</label>
+            <input id="gameName" type="text"
+            placeholder="نام بازی موردنظر" required>
+
+            <label>۲. جزئیات بازی</label>
+            <textarea id="details" rows="5"
+            placeholder="امکانات و ویژگی‌های بازی را بنویس..."
+            required></textarea>
+
+            <label>۳. توضیحات بیشتر</label>
+            <textarea id="extra" rows="4"
+            placeholder="توضیحات اضافی (اختیاری)"></textarea>
+
+            <button class="submit" type="submit">
+                ساخت پیام سفارش
+            </button>
+
+        </form>
+
+        <div class="result" id="result">
+
+            <h3>پیام سفارش شما:</h3>
+
+            <textarea id="output" rows="10" readonly></textarea>
+
+            <button class="submit" type="button" onclick="copyMessage()">
+                کپی پیام
+            </button>
+
+            <p>
+                این پیام را برای آیدی
+                <strong>@Mm_Nn567</strong>
+                ارسال کن.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    بازی کده | بازی کن و یاد بگیر
+</footer>
+
+<script>
+
+function toggleMenu() {
+
+    document.getElementById("sidebar")
+    .classList.toggle("open");
+
+    document.getElementById("overlay")
+    .classList.toggle("show");
+
+}
+
+function showPage(pageId) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(pageId)
+    .classList.add("active");
+
+    document.getElementById("sidebar")
+    .classList.remove("open");
+
+    document.getElementById("overlay")
+    .classList.remove("show");
+
+    window.scrollTo(0, 0);
+
+}
+
+document.getElementById("orderForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const name =
+    document.getElementById("gameName").value.trim();
+
+    const details =
+    document.getElementById("details").value.trim();
+
+    const extra =
+    document.getElementById("extra").value.trim()
+    || "توضیحات بیشتری ندارم.";
+
+    const message =
+`سلام، وقت بخیر
+
+درخواست ساخت بازی آموزشی دارم.
+
+نام بازی:
+${name}
+
+جزئیات بازی:
+${details}
+
+توضیحات بیشتر:
+${extra}
+
+با تشکر`;
+
+    document.getElementById("output").value = message;
+
+    document.getElementById("result").style.display = "block";
+
+});
+
+async function copyMessage() {
+
+    const output = document.getElementById("output");
+
+    try {
+
+        await navigator.clipboard.writeText(output.value);
+
+        alert("پیام با موفقیت کپی شد!");
+
+    } catch {
+
+        output.select();
+
+        document.execCommand("copy");
+
+        alert("پیام کپی شد!");
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
